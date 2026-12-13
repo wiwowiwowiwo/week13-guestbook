@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guestbook</title>
+<style>
+:root {
+  --emerald: #0F3D34;
+  --emerald-light: #134E43;
+  --mist: #E6F0E9;
+  --cream: #F7F6F1;
+  --gold: #C8A96A;
+  --gold-soft: rgba(200, 169, 106, 0.45);
+  --muted: #A9C4BA;
+  --error: #F5B8B8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--cream);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+  background-color: var(--emerald);
+  background-attachment: fixed;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 18% 8%, rgba(52,125,105,0.55), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 88% 28%, rgba(19,78,67,0.95), transparent 70%),
+    radial-gradient(ellipse 70% 30% at 28% 78%, rgba(40,105,88,0.5), transparent 70%),
+    linear-gradient(115deg, transparent 28%, rgba(255,255,255,0.06) 36%, transparent 45%, rgba(0,0,0,0.28) 58%, transparent 70%),
+    linear-gradient(62deg, rgba(0,0,0,0.3) 0%, transparent 34%, rgba(255,255,255,0.05) 54%, transparent 74%);
+}
+
+/* Layout: brand on the left, form and messages on the right */
+.page { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+
+.brand {
+  position: sticky; top: 0; height: 100vh; align-self: start;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 40px 24px;
+  background: rgba(6, 30, 25, 0.35);
+  border-right: 1px solid var(--gold-soft);
+}
+@media (max-width: 800px) {
+  .page { grid-template-columns: 1fr; }
+  .brand { position: static; height: auto; }
+}
+.badge {k
+  width: 52px; height: 60px; border: 1px solid var(--gold); border-radius: 18px 18px 24px 24px;
+  display: flex; align-items: center; justify-content: center; color: var(--gold); margin-bottom: 16px;
+}
+.eyebrow { color: var(--gold); font-size: 0.8rem; letter-spacing: 4px; text-transform: uppercase; }
+.brand h1 { font-family: Georgia, serif; font-weight: normal; font-size: 2.4rem; margin: 8px 0; }
+.divider { width: 56px; height: 1px; background: var(--gold); margin: 10px auto 14px; }
+.brand p { color: var(--mist); margin: 0; max-width: 220px; }
+
+.main { max-width: 760px; width: 100%; margin: 0 auto; padding: 48px 32px 60px; }
+
+.panel {
+  background: rgba(15, 61, 52, 0.78);
+  border: 1px solid var(--gold-soft);
+  border-radius: 16px; padding: 32px; margin-bottom: 0;
+  backdrop-filter: blur(4px);
+}
+.panel h2 { font-family: Georgia, serif; font-weight: normal; color: var(--gold); font-size: 1.8rem; margin: 0; }
+.hint { color: var(--muted); margin: 4px 0 22px; }
+
+.section-divider {
+  width: 70%; height: 1px; margin: 8px auto 32px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.field { margin-bottom: 18px; }
+label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; }
+input, textarea {
+  width: 100%; padding: 13px 15px;
+  background: rgba(6, 30, 25, 0.65); color: var(--cream);
+  border: 1px solid rgba(247, 246, 241, 0.22); border-radius: 10px;
+  font-size: 1rem; font-family: inherit; resize: vertical;
+}
+input::placeholder, textarea::placeholder { color: #7FA093; }
+input:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(200,169,106,0.25); }
+.errorlist { list-style: none; padding: 0; margin: 6px 0 0; color: var(--error); font-size: 0.9rem; }
+
+.btn-primary {
+  width: 100%; background: var(--gold); color: var(--emerald); border: none;
+  padding: 14px; border-radius: 10px; font-size: 1rem; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+}
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost {
+  background: transparent; color: var(--gold); border: 1px solid var(--gold-soft);
+  padding: 8px 16px; border-radius: 8px; font-size: 0.9rem; cursor: pointer;
+}
+.btn-ghost:hover { background: rgba(200, 169, 106, 0.12); }
+
+.recent-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.recent-head h3 { font-family: Georgia, serif; font-weight: normal; font-size: 1.2rem; margin: 0; }
+
+.entry {
+  display: flex; gap: 14px; padding: 14px 16px; margin-bottom: 10px;
+  background: rgba(15, 61, 52, 0.72);
+  border: 1px solid rgba(247, 246, 241, 0.1); border-left: 3px solid var(--gold);
+  border-radius: 0 12px 12px 0;
+}
+.avatar {
+  flex: 0 0 40px; height: 40px; border-radius: 50%;
+  background: var(--emerald-light); border: 1px solid var(--gold); color: var(--gold);
+  display: flex; align-items: center; justify-content: center; font-family: Georgia, serif;
+}
+.who { font-weight: 600; }
+.when { color: var(--muted); font-size: 0.8rem; margin-left: 8px; }
+.entry p { margin: 2px 0 0; color: var(--mist); white-space: pre-line; overflow-wrap: anywhere; }
+.empty { color: var(--mist); }
+
+/* Popup with all messages */
+dialog {
+  width: min(600px, 92vw); padding: 0; color: var(--cream);
+  background: var(--emerald); border: 1px solid var(--gold-soft); border-radius: 16px;
+}
+dialog::backdrop { background: rgba(4, 20, 16, 0.75); }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--gold-soft); }
+.dlg-head h3 { font-family: Georgia, serif; font-weight: normal; color: var(--gold); font-size: 1.4rem; margin: 0; }
+.dlg-body { padding: 16px 22px 22px; max-height: 60vh; overflow-y: auto; }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <aside class="brand">
+    <div class="badge">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 21c0-9 5-15 15-16 0 10-6 15-15 16z"/><path d="M5 21c3-5 6-8 10-10"/>
+      </svg>
+    </div>
+    <div class="eyebrow">Visitor Book</div>
+    <h1>Guestbook</h1>
+    <div class="divider"></div>
+    <p>Leave a message for the next visitor.</p>
+  </aside>
+
+  <main class="main">
+
+    <section class="panel">
+      <h2>Leave a message</h2>
+      <p class="hint">Share a few words with the next visitor.</p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="field">
+          <label for="{{ form.name.id_for_label }}">Name</label>
+          {{ form.name }}
+          {{ form.name.errors }}
+        </div>
+
+        <div class="field">
+          <label for="{{ form.message.id_for_label }}">Message</label>
+          {{ form.message }}
+          {{ form.message.errors }}
+        </div>
+
+        <button type="submit" class="btn-primary">Post message</button>
+      </form>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <section>
+      <div class="recent-head">
+        <h3>Latest messages</h3>
+        {% if entries %}
+          <button type="button" class="btn-ghost" id="openAll">View all messages ({{ entries|length }})</button>
+        {% endif %}
+      </div>
+
+      {% for entry in entries|slice:':3' %}
+        <article class="entry">
+          <div class="avatar">{{ entry.name|slice:':1'|upper }}</div>
+          <div>
+            <span class="who">{{ entry.name }}</span>
+            <span class="when">{{ entry.created_at|date:'M d, Y · h:i A' }}</span>
+            <p>{{ entry.message }}</p>
+          </div>
+        </article>
+      {% empty %}
+        <p class="empty">No messages yet. Be the first to leave one!</p>
+      {% endfor %}
+    </section>
+
+  </main>
+</div>
+
+<dialog id="allDialog">
+  <div class="dlg-head">
+    <h3>All messages</h3>
+    <button type="button" class="btn-ghost" id="closeAll">Close</button>
+  </div>
+  <div class="dlg-body">
+    {% for entry in entries %}
+      <article class="entry">
+        <div class="avatar">{{ entry.name|slice:':1'|upper }}</div>
+        <div>
+          <span class="who">{{ entry.name }}</span>
+          <span class="when">{{ entry.created_at|date:'M d, Y · h:i A' }}</span>
+          <p>{{ entry.message }}</p>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</dialog>
+
+<script>
+  const dlg = document.getElementById('allDialog');
+  const openBtn = document.getElementById('openAll');
+  if (openBtn) openBtn.addEventListener('click', () => dlg.showModal());
+  document.getElementById('closeAll').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+</script>
+</body>
+</html>
